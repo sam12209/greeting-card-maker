@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greeting Card Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .card-font {
+            font-family: 'Dancing Script', cursive;
+        }
+        /* Simple confetti animation */
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #f0f;
+            border-radius: 50%;
+            animation: fall 5s linear infinite;
+            opacity: 0;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) translateX(0); opacity: 1; }
+            100% { transform: translateY(100vh) translateX(10vw); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 flex items-center justify-center min-h-screen p-4 transition-colors duration-500">
+
+    <main>
+        <!-- Generator View -->
+        <div id="generator-view" class="w-full max-w-md mx-auto">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 space-y-6">
+                <h1 class="text-3xl font-bold text-center text-gray-800 dark:text-white">Create a Greeting Card</h1>
+                <p class="text-center text-gray-500 dark:text-gray-400">Personalize a card and share the link!</p>
+                <form id="card-form" class="space-y-4">
+                    <div>
+                        <label for="recipient-name" class="text-sm font-medium text-gray-700 dark:text-gray-300">Recipient's Name</label>
+                        <input type="text" id="recipient-name" name="recipient-name" required placeholder="e.g., Jane Doe" class="mt-1 block w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm py-3 px-4 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label for="occasion" class="text-sm font-medium text-gray-700 dark:text-gray-300">Occasion</label>
+                        <input type="text" id="occasion" name="occasion" required placeholder="e.g., Birthday" class="mt-1 block w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm py-3 px-4 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <button type="submit" class="w-full bg-purple-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-purple-700 focus:outline-none focus:ring-4 focus:ring-purple-300 transition-transform transform hover:scale-105">
+                        Generate Link
+                    </button>
+                </form>
+                <div id="link-container" class="hidden mt-6">
+                     <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Your shareable link is ready:</p>
+                    <div class="flex items-center space-x-2">
+                        <input type="text" id="generated-link" readonly class="w-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg border-gray-300 dark:border-gray-600 py-2 px-3">
+                        <button id="copy-btn" class="bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 whitespace-nowrap">
+                            Copy
+                        </button>
+                    </div>
+                </div>
+                 <p id="error-message" class="text-red-500 text-sm text-center mt-2"></p>
+            </div>
+        </div>
+
+        <!-- Card View -->
+        <div id="card-view" class="hidden w-full max-w-lg mx-auto">
+            <div class="relative bg-gradient-to-br from-pink-400 via-purple-500 to-indigo-600 rounded-2xl shadow-2xl p-8 text-white text-center transform rotate-[-2deg] transition-transform duration-500 hover:rotate-0 hover:scale-105 overflow-hidden">
+                <!-- Confetti container -->
+                <div id="confetti-container" class="absolute inset-0 pointer-events-none"></div>
+
+                <div class="transform rotate-[2deg]">
+                    <h2 id="occasion-text" class="card-font text-6xl drop-shadow-lg">Happy Birthday!</h2>
+                    <p class="mt-6 text-lg leading-relaxed text-purple-100">
+                        Wishing you all the best on this special day. May it be filled with joy, laughter, and everything you wished for.
+                    </p>
+                    <h3 id="name-text" class="card-font text-4xl mt-8 drop-shadow-md">Dear Jane,</h3>
+                    <p class="mt-8 text-purple-200 text-sm">
+                        From your friend!
+                    </p>
+                </div>
+            </div>
+             <button id="create-new-btn" class="w-full mt-6 bg-gray-700 text-white font-bold py-3 px-4 rounded-lg hover:bg-gray-800 focus:outline-none focus:ring-4 focus:ring-gray-400 transition-transform transform hover:scale-105">
+                Create Another Card
+            </button>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM Elements
+            const generatorView = document.getElementById('generator-view');
+            const cardView = document.getElementById('card-view');
+            const cardForm = document.getElementById('card-form');
+            const nameInput = document.getElementById('recipient-name');
+            const occasionInput = document.getElementById('occasion');
+            const linkContainer = document.getElementById('link-container');
+            const generatedLinkInput = document.getElementById('generated-link');
+            const copyBtn = document.getElementById('copy-btn');
+            const errorMessage = document.getElementById('error-message');
+            const createNewBtn = document.getElementById('create-new-btn');
+            
+            // Card Display Elements
+            const occasionText = document.getElementById('occasion-text');
+            const nameText = document.getElementById('name-text');
+
+            // --- Page Load Logic ---
+            // Check for URL parameters to decide which view to show
+            const urlParams = new URLSearchParams(window.location.search);
+            const to = urlParams.get('to');
+            const occasion = urlParams.get('occasion');
+
+            if (to && occasion) {
+                displayCard(to, occasion);
+            } else {
+                showGenerator();
+            }
+
+            // --- Functions ---
+            function displayCard(name, occasionTitle) {
+                generatorView.classList.add('hidden');
+                cardView.classList.remove('hidden');
+
+                // URLSearchParams already handles decoding, so we can use the values directly.
+                occasionText.textContent = `Happy ${occasionTitle}!`;
+                nameText.textContent = `Dear ${name},`;
+
+                startConfetti();
+            }
+
+            function showGenerator() {
+                generatorView.classList.remove('hidden');
+                cardView.classList.add('hidden');
+            }
+            
+            function startConfetti() {
+                const confettiContainer = document.getElementById('confetti-container');
+                if(!confettiContainer) return;
+                
+                const colors = ['#fde199', '#ff6666', '#89cff0', '#98ff98', '#f0f'];
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.style.left = `${Math.random() * 100}vw`;
+                    confetti.style.animationDelay = `${Math.random() * 5}s`;
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confettiContainer.appendChild(confetti);
+                }
+            }
+
+
+            // --- Event Listeners ---
+            cardForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                errorMessage.textContent = '';
+                const nameValue = nameInput.value.trim();
+                const occasionValue = occasionInput.value.trim();
+
+                if (!nameValue || !occasionValue) {
+                    errorMessage.textContent = 'Please fill out both fields.';
+                    return;
+                }
+
+                const baseUrl = window.location.href.split('?')[0];
+                const generatedUrl = `${baseUrl}?to=${encodeURIComponent(nameValue)}&occasion=${encodeURIComponent(occasionValue)}`;
+
+                generatedLinkInput.value = generatedUrl;
+                linkContainer.classList.remove('hidden');
+            });
+
+            copyBtn.addEventListener('click', () => {
+                generatedLinkInput.select();
+                // For mobile compatibility
+                generatedLinkInput.setSelectionRange(0, 99999); 
+                
+                try {
+                    // Use the older execCommand for broader compatibility, especially in iFrames.
+                    document.execCommand('copy');
+                    copyBtn.textContent = 'Copied!';
+                    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                    copyBtn.textContent = 'Failed!';
+                    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+                }
+            });
+
+            createNewBtn.addEventListener('click', () => {
+                // Clear URL parameters and reload to show the generator
+                window.location.href = window.location.href.split('?')[0];
+            });
+
+        });
+    </script>
+</body>
+</html>
+
+
